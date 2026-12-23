@@ -48,11 +48,7 @@ fn unique_work_root() -> PathBuf {
     ))
 }
 
-async fn wait_until_healthy(
-    client: &reqwest::Client,
-    base_url: &str,
-    child: &mut ChildGuard,
-) {
+async fn wait_until_healthy(client: &reqwest::Client, base_url: &str, child: &mut ChildGuard) {
     let deadline = Instant::now() + Duration::from_secs(30);
     loop {
         if let Some(status) = child.try_wait().expect("inspect build-server process") {

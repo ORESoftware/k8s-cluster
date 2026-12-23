@@ -340,3 +340,42 @@ pub(crate) fn config_from_env() -> Config {
         lambda_auth_secret: first_env(&["BUILD_SERVER_LAMBDA_AUTH_SECRET"]),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Each test uses its own env key so parallel test execution cannot
+    // race on shared state. This certifies the fail-closed default used
+    // by BUILD_SERVER_GHA_WORKFLOW_EXECUTION_ENABLED (default false).
+    #[test]
+    fn env_bool_unset_returns_fallback() {
+        std::env::remove_var("BUILD_SERVER_TEST_ENV_BOOL_UNSET");
+        assert!(!env_bool("BUILD_SERVER_TEST_ENV_BOOL_UNSET", false));
+        assert!(env_bool("BUILD_SERVER_TEST_ENV_BOOL_UNSET", true));
+    }
+
+    #[test]
+    fn env_bool_rejects_non_affirmative_values() {
+        for value in ["false", "0", "no", "off", "garbage", ""] {
+            std::env::set_var("BUILD_SERVER_TEST_ENV_BOOL_REJECT", value);
+            assert!(
+                !env_bool("BUILD_SERVER_TEST_ENV_BOOL_REJECT", false),
+                "{value:?} must not enable"
+            );
+        }
+        std::env::remove_var("BUILD_SERVER_TEST_ENV_BOOL_REJECT");
+    }
+
+    #[test]
+    fn env_bool_accepts_affirmative_values() {
+        for value in ["1", "true", "TRUE", "yes", "YES", "on", "ON"] {
+            std::env::set_var("BUILD_SERVER_TEST_ENV_BOOL_ACCEPT", value);
+            assert!(
+                env_bool("BUILD_SERVER_TEST_ENV_BOOL_ACCEPT", false),
+                "{value:?}"
+            );
+        }
+        std::env::remove_var("BUILD_SERVER_TEST_ENV_BOOL_ACCEPT");
+    }
+}
