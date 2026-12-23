@@ -590,12 +590,8 @@ mod tests {
         ));
 
         let revision = "0123456789abcdef0123456789abcdef01234567";
-        let request = build_request_from_rule(
-            &rule,
-            "ORESoftware/example",
-            "refs/heads/dev",
-            revision,
-        );
+        let request =
+            build_request_from_rule(&rule, "ORESoftware/example", "refs/heads/dev", revision);
         assert_eq!(
             request.repo_url,
             "https://github.com/ORESoftware/example.git"
@@ -624,9 +620,7 @@ mod tests {
 
     #[test]
     fn commit_validation_requires_a_full_sha1_or_sha256_object_id() {
-        assert!(valid_commit_sha(
-            "0123456789abcdef0123456789abcdef01234567"
-        ));
+        assert!(valid_commit_sha("0123456789abcdef0123456789abcdef01234567"));
         assert!(valid_commit_sha(
             "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
         ));
