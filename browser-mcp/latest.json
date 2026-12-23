@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-23T11:37:59Z",
-  "workflow_commit": "0be7e252fc5bb4262170a8018c15c9812c66722c",
+  "checked_at": "2026-12-23T19:07:09Z",
+  "workflow_commit": "bdbefac7e28358e682ae04ffe83f5c82475a404e",
   "source_revision": "main",
   "status": "workflow_precondition_failed",
   "failure_phase": "aws_oidc_assume_role_failed",
@@ -13,8 +13,8 @@
   ],
   "stdout": "",
   "stderr": "",
-  "workflow_run_id": "51322758626",
+  "workflow_run_id": "51414689742",
   "workflow_run_attempt": "1",
-  "source_commit": "0be7e252fc5bb4262170a8018c15c9812c66722c",
-  "published_at": "2026-12-23T11:41:00Z"
+  "source_commit": "bdbefac7e28358e682ae04ffe83f5c82475a404e",
+  "published_at": "2026-12-23T19:10:38Z"
 }
