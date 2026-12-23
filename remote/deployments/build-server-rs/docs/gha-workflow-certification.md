@@ -1,8 +1,9 @@
 # GHA workflow execution — certification checklist
 
 Status: planner certified by tests; live execution **not yet enabled**
-in staging. This document records what is proven and the exact
-operator steps to enable it.
+in staging. Local Docker verification (no Kubernetes) succeeded on
+2026-12-23 — see below. This document records what is proven and the
+exact operator steps to enable it.
 
 ## Certified (tests in `src/gha_workflow.rs` and `src/config.rs`)
 
@@ -39,3 +40,39 @@ operator steps to enable it.
 
 Until steps 1–4 are performed and recorded, execution must be
 described as disabled, not certified live.
+
+## Local Docker verification (2026-12-23, no Kubernetes)
+
+The server was run as a plain `rust:1.90-bookworm` container
+(`cargo run --release`, source mounted at `/src`, Docker socket mounted)
+with `BUILD_SERVER_GHA_WORKFLOW_EXECUTION_ENABLED=true`, a local
+`SERVER_AUTH_SECRET`, `BUILD_SERVER_ALLOWED_REPO_PREFIXES` and a
+`rust-verify`-only profile rule for `atto-studio/atto-harness.rs`.
+A local `nerdctl` shim translated the `nerdctl run` invocations to
+`docker run` (dropping the containerd namespace and prepending a cargo
+`PATH` export, which `/etc/profile` in the rust image otherwise
+overwrites). The work root was a host directory mounted at the same
+absolute path inside the container so nested `docker run` bind mounts
+resolve.
+
+Evidence:
+
+- Authenticated `GET /gha/workflows/capabilities` reported
+  `"executionEnabled": true` with 15 profiles; unauthenticated
+  requests returned `401`.
+- `POST /gha/workflows/runs` with a pinned `actions/checkout@<40-hex>`
+  workflow for `atto-studio/atto-harness.rs` at
+  `11fa229aa0a29894050cabbc10089f463426ee88` was accepted (`202`,
+  `executable: true`, profile `rust-verify`) and completed:
+  run `gha-1798046245148-1`, build `build-1798046245149-1`, status
+  `succeeded`. The build log shows `cargo fmt --all -- --check`,
+  `cargo clippy --locked --all-targets --all-features -- -D warnings`,
+  and `cargo test --locked --all-targets --all-features` all exiting
+  0 (25 + 6 + 14 tests passed).
+- The same workflow with mutable `actions/checkout@v4` was rejected
+  with `422` ("must use an exact 40-hex commit SHA").
+
+This proves the execution path end to end without Kubernetes, but it
+is **not** staging enablement: the live deployment still needs the
+operator steps above, and the `nerdctl` shim is a local test aid, not
+part of the production path.
