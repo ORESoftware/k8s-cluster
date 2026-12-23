@@ -13,6 +13,8 @@ CONTROL_FILES = {
     ".github/workflows/repo-checks.yml",
     "scripts/ci/classify_repo_check_scope.py",
     "scripts/ci/test_classify_repo_check_scope.py",
+    "scripts/ci/test_gcp_fleet_scope.py",
+    "scripts/ci/test_google_chat_reaper_scope.py",
 }
 
 GOVERNANCE_FILES = {
@@ -49,6 +51,7 @@ GOVERNANCE_FILES = {
     "scripts/ops/sync_org_project_docs_rate_aware.py",
     "scripts/ops/test-org-expansion-20260808.json.gz.b64",
     "scripts/ops/test_build_org_project_docs_retry_registry.py",
+    "scripts/ops/test_project_reconciliation_workflow_contract.py",
     "scripts/ops/test_sync_org_project_docs_rate_aware.py",
     "scripts/ops/test_upsert_managed_markdown_block.py",
     "scripts/ops/upsert_managed_markdown_block.py",
@@ -68,24 +71,54 @@ GOVERNANCE_PREFIXES = (
 # deployment gitlinks, so the broad credential-backed jobs add no coverage.
 CREDENTIAL_FREE_CONTRACT_FILES = {
     ".github/workflows/athleto-ui-tests.yml",
+    ".github/workflows/ephemeral-google-chat-relay-cleanup.yml",
+    ".github/workflows/gcp-fleet-target-contract.yml",
+    ".github/workflows/google-chat-daily-reconciliation.yml",
+    ".github/workflows/google-chat-relay-contract.yml",
     ".github/workflows/browser-mcp-external-smoke.yml",
     ".github/workflows/browser-mcp-public-e2e.yml",
     ".github/workflows/den-319-private-fleet-contracts.yml",
     ".github/workflows/github-app-submodule-auth.yml",
+    ".github/workflows/github-linear-project-registry.yml",
     ".github/workflows/namespace-migration-contract.yml",
     ".github/workflows/repo-check-scope-contract.yml",
+    "catalog/applications.json",
     "catalog/namespaces/migration-manifest.json",
     "config/ci/k8s-submodule-github-app-allowlist.json",
+    "docs/namespace-migration-manifest.md",
+    "docs/portfolio/github-linear-project-registry.md",
+    "remote/gcp/fleet-rust-service-target.schema.json",
     "remote/tests/general/browser-mcp-public-e2e.test.ts",
     "remote/tests/general/github-app-submodule-token.test.ts",
     "remote/tests/general/private-submodule-ci-contract.test.ts",
     "remote/tests/general/scheduled-live-smoke-contract.test.mjs",
     "remote/tests/ui/lib/harness.mjs",
     "remote/tests/ui/lib/live-targets.mjs",
+    "scripts/ci/check-github-linear-project-registry.mjs",
+    "scripts/ci/check-github-linear-project-registry.test.mjs",
     "scripts/ops/repository_rename_alias_guard.py",
     "scripts/ops/test_repository_rename_alias_guard.py",
+    "scripts/ops/validate_github_linear_registry_relationship.py",
+    "scripts/ops/tests/test_github_linear_registry_relationship.py",
+    "tests/gcp_fleet_target_contract_test.py",
+    "tests/namespace_migration_workflow_test.py",
+    "tools/google-chat-space-export/REAPER_HARDENING.md",
+    "tools/google-chat-space-export/reaper-contracts.mjs",
+    "tools/google-chat-space-export/reaper-core.mjs",
+    "tools/google-chat-space-export/reaper-linear.mjs",
+    "tools/google-chat-space-export/reaper-materializer.mjs",
+    "tools/google-chat-space-export/reconciliation-receipt.mjs",
+    "tools/google-chat-space-export/test/reaper-contracts.test.mjs",
+    "tools/google-chat-space-export/test/reaper-linear-capacity.test.mjs",
+    "tools/google-chat-space-export/test/reaper-review-disposition.test.mjs",
+    "tools/google-chat-space-export/test/reconciliation-review-reasons.test.mjs",
+    "tools/google-chat-space-export/test_relay_workflows.py",
     "tools/test_namespace_manifest.py",
 }
+
+CREDENTIAL_FREE_CONTRACT_PREFIXES = (
+    "tools/google-chat-space-export/contracts/",
+)
 
 
 class ScopeError(RuntimeError):
@@ -108,7 +141,9 @@ def is_governance_path(path: str) -> bool:
 
 
 def is_credential_free_contract_path(path: str) -> bool:
-    return path in CREDENTIAL_FREE_CONTRACT_FILES
+    return path in CREDENTIAL_FREE_CONTRACT_FILES or any(
+        path.startswith(prefix) for prefix in CREDENTIAL_FREE_CONTRACT_PREFIXES
+    )
 
 
 def classify(event_name: str, changed_files: Iterable[str]) -> dict[str, object]:
