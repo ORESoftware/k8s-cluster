@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-27T15:26:54Z",
+  "checked_at": "2026-12-27T20:45:28Z",
   "workflow_commit": "bdbefac7e28358e682ae04ffe83f5c82475a404e",
   "source_revision": "main",
   "status": "workflow_precondition_failed",
@@ -13,8 +13,8 @@
   ],
   "stdout": "",
   "stderr": "",
-  "workflow_run_id": "52130041326",
+  "workflow_run_id": "52168983021",
   "workflow_run_attempt": "1",
   "source_commit": "bdbefac7e28358e682ae04ffe83f5c82475a404e",
-  "published_at": "2026-12-27T15:29:18Z"
+  "published_at": "2026-12-27T20:48:10Z"
 }
